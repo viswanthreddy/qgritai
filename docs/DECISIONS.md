@@ -1,0 +1,16 @@
+# Decision register
+
+| ID | Decision | Basis / consequence |
+| --- | --- | --- |
+| D01 | GitHub is canonical; reconcile handover documentation without replacing source. | Owner request, 11 December 2026. |
+| D02 | Retain Next.js App Router, React, TypeScript, pnpm, Supabase and Vercel. | Current implementation; no redesign required for remediation. |
+| D03 | Repair on `codex/pr10-release-repair`, based on `194c797`. | PR #10 is already merged; a new draft PR is needed for review. |
+| D04 | Keep Next.js on major 15, aligned with eslint-config-next 15.5.29. | Registry and audit show compatible fixes, including November advisories. |
+| D05 | Raise Zod to 4.6.7 and refresh vulnerable transitive dependencies. | Audit findings; regenerate lockfile using pnpm 9.15.0. |
+| D06 | Upgrade Vitest to 4.1.12 and CI to Node 22. | Vitest 3 has no patched release for current advisories; Node 22 matches local runtime and Supabase guidance. |
+| D07 | Audit the entire dependency graph in CI. | Development tooling also contained high/critical findings; no advisory suppression. |
+| D08 | Add browser regression tests for consent, booking, pricing and mobile navigation. | Preserve PR #10 behavior through security upgrades; intercept test analytics to avoid recording synthetic events. |
+| D09 | Configure only GA and booking public variables in Preview and Production. | Authorized values in handover; no production redeploy. |
+| D10 | No merge, production release, production migration or destructive action without explicit approval. | Owner requirement. |
+
+Bounded overrides preserve the relevant package major and apply only below the patched range. Root package.json and workspace configuration remain aligned. Revisit overrides when upstream parents consistently resolve patched versions.

@@ -31,3 +31,13 @@ QgritAI is an enterprise AI consulting and SaaS platform organized around five l
 3. Persisted readiness assessments and ROI scenarios.
 4. Client workspace.
 5. Admin and CRM foundation.
+
+## Release and continuity rules
+
+- Read docs/PROJECT_CONTEXT.md and docs/CURRENT_STATUS.md before new milestones.
+- GitHub is canonical; preserve unrelated and uncommitted work.
+- Never merge main, deploy production, apply production migrations or make destructive changes without explicit owner authorization.
+- Keep CURRENT_STATUS.md, DECISIONS.md and BACKLOG.md current with actual evidence and unresolved gates.
+- Use pinned pnpm and regenerate the lockfile; never suppress audit findings to obtain passing CI.
+- Preserve consent gating, booking, public content and responsive accessibility.
+- Run the full dependency audit, browser tests and relevant database checks in addition to the application gates above. Report unavailable checks explicitly.

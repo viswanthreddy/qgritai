@@ -20,7 +20,7 @@ QGRITAI is a founder-led, agent-powered AI transformation company. This reposito
 
 ## Run locally
 
-Requirements: Node.js 20+ and pnpm 9.15.0 (the version pinned in `package.json`).
+Requirements: Node.js 22.12+ and pnpm 9.15.0 (the version pinned in `package.json`).
 
 ```bash
 pnpm install
@@ -56,3 +56,7 @@ To configure job applications, CAPTCHA, private resume uploads, and recruitment 
 ## Important boundary
 
 The launch scope is the public services website, contact workflow, AI Readiness Assessment, and ROI Studio. Existing authentication, client-workspace, document, and internal CRM foundations remain in the codebase for controlled future use, but they are not presented as the current product or required for the public service journey.
+
+## Project continuity
+
+Start with [project context](docs/PROJECT_CONTEXT.md), [current status](docs/CURRENT_STATUS.md), [decisions](docs/DECISIONS.md) and [backlog](docs/BACKLOG.md). Browser acceptance instructions are in the [deployment runbook](docs/DEPLOYMENT.md).
