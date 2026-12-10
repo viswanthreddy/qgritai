@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AnalyticsConsent } from "@/components/analytics-consent";
+import { analyticsIds } from "@/lib/marketing-links";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 import "./backend.css";
@@ -25,5 +27,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-scroll-behavior="smooth"><body>{children}</body></html>;
+  const ids = analyticsIds({ ga: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID, linkedin: process.env.NEXT_PUBLIC_LINKEDIN_PARTNER_ID });
+  return <html lang="en" data-scroll-behavior="smooth"><body>{children}<AnalyticsConsent gaId={ids.ga} linkedinPartnerId={ids.linkedin}/></body></html>;
 }
