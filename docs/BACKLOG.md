@@ -2,9 +2,9 @@
 
 | ID | Priority | Work | Acceptance / status |
 | --- | --- | --- | --- |
-| WEB-001 | P0 | Repair vulnerabilities inherited from PR #10 | Patched lockfile, frozen install, full dependency audit and all application/database CI gates pass. In progress on repair branch. |
+| WEB-001 | P0 | Repair vulnerabilities inherited from PR #10 | Patched lockfile, frozen install, full dependency audit and all application/database CI gates pass. Passed at application commit b6f9a5b; see CURRENT_STATUS.md for evidence. |
 | WEB-002 | P0 | Configure Vercel public variables | Completed 11 December: GA ID and booking URL added for Production and Preview; no other variables changed. |
-| WEB-003 | P0 | Preview acceptance | Verify deployed repair commit, booking URL, ₹2.5L + GST / $5,000, consent before/after rejection and acceptance, desktop/mobile. Pending final preview. |
+| WEB-003 | P0 | Preview acceptance | Verify deployed repair commit, booking URL, ₹2.5L + GST / $5,000, consent before/after rejection and acceptance, desktop/mobile. Live preview reviewed; automated network assertions passed locally and in CI. Backend/provider end-to-end scope remains open under WEB-006. |
 | WEB-004 | P0 | Approved release | Explicit owner approval, then merge and production verification. Blocked pending approval; never infer approval from this backlog. |
 | WEB-005 | P1 | Marketing quality review | Keyboard, contrast, responsive layout, metadata, forms, links and performance; evidence-backed content. |
 | WEB-006 | P1 | Lead funnel validation | Isolated preview backend, consent-compliant events and verified lead/notification routing. Preview currently shares public Supabase variable scope; avoid synthetic writes to live data. |
