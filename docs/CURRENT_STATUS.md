@@ -1,5 +1,15 @@
 # Development status — 11 December 2026
 
+## Approved production release — completed
+
+Owner explicitly approved merging PR #11, including dependency fixes, and a controlled immediate-delivery test. PR head `10952287677aeb255fcb372f444f5a46a6235470` had all checks green and was merged with a matching-head guard. Merge commit: `778b4172df8312e844a1b272fac4627a98035ba0`.
+
+Vercel deployment `6BsVC5ndZnN9Srjpxdh75bS84xUd` is Ready, Production, Current, and assigned to qgritai.com at that merge commit. Immutable deployment: https://qgritai-4k08ksnhq-qgrit-ai.vercel.app/.
+
+One owner-authorized contact test (`QGritAI Immediate Release Test 778b417`) succeeded on qgritai.com. Its notification was created at 05:04:23.539615 UTC and marked sent at 05:04:24.340 UTC, an elapsed 0.800385 seconds, with one attempt. Hostinger independently confirmed exactly one matching message in info@qgritai.com INBOX at 10:34:24 IST, mailbox UID 144; no matching message in Junk. No cron was manually invoked for this test. Immediate internal delivery is verified in production; daily cron remains failure retry fallback.
+
+The sections below retain pre-release and incident history; their earlier approval gates are superseded by the explicit approval and release evidence above.
+
 ## Authoritative baseline
 
 - Repository: https://github.com/viswanthreddy/qgritai
