@@ -1,15 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deliverContactNotification, deliverNotifications } from "./notification-delivery";
 import { createAdminClient } from "./supabase/admin";
+import type { Notification } from "./notifications";
 
 vi.mock("./supabase/admin", () => ({ createAdminClient: vi.fn() }));
 const env = { SUPABASE_SERVICE_ROLE_KEY: "service-role-test-key-long", RESEND_API_KEY: "resend-test-key", EMAIL_FROM: "notifications@example.test", CONTACT_NOTIFICATION_TO: "info@example.test", CRON_SECRET: "test-cron-secret-long" };
 const notification = { id: "notification-1", recipient_email: null, audience: "internal" as const, template: "lead_created" as const, attempts: 1, payload: { lead_id: "lead-1", source: "contact", company: "Test" } };
 
-function mockClient(rows = [notification]) {
+function mockClient(rows: Notification[] = [notification]) {
   const select = vi.fn().mockResolvedValue({ data: rows, error: null });
-  const claim = { eq: vi.fn(), contains: vi.fn(), select };
+  const claim = { eq: vi.fn(), in: vi.fn(), contains: vi.fn(), select };
   claim.eq.mockReturnValue(claim);
+  claim.in.mockReturnValue(claim);
   claim.contains.mockReturnValue(claim);
   const record = vi.fn().mockResolvedValue({ error: null });
   const update = vi.fn((value: { status: string }) => value.status === "processing" ? claim : { eq: record });
@@ -29,7 +31,8 @@ describe("immediate contact notifications", () => {
   it("claims only the new internal contact and records provider acceptance", async () => {
     const { claim, update } = mockClient();
     await deliverContactNotification("lead-1");
-    expect(claim.eq.mock.calls).toEqual([["status", "pending"], ["attempts", 0], ["audience", "internal"], ["template", "lead_created"]]);
+    expect(claim.eq.mock.calls).toEqual([["status", "pending"], ["attempts", 0]]);
+    expect(claim.in).toHaveBeenCalledWith("template", ["lead_created", "contact_received"]);
     expect(claim.contains).toHaveBeenCalledWith("payload", { lead_id: "lead-1", source: "contact" });
     expect(fetch).toHaveBeenCalledWith("https://api.resend.com/emails", expect.objectContaining({
       headers: expect.objectContaining({ "Idempotency-Key": "qgritai/notification-1" }),
@@ -41,6 +44,28 @@ describe("immediate contact notifications", () => {
     mockClient([]);
     await deliverContactNotification("lead-1");
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it("sends independent internal and visitor emails with distinct idempotency keys", async () => {
+    const confirmation: Notification = { ...notification, id: "confirmation-1", audience: "client", template: "contact_received", recipient_email: "visitor@example.test" };
+    mockClient([notification, confirmation]);
+    vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify({ id: "provider-message" })));
+    await deliverContactNotification("lead-1");
+    const requests = vi.mocked(fetch).mock.calls.map(([, options]) => ({
+      body: JSON.parse(String(options?.body)), headers: options?.headers,
+    }));
+    expect(requests).toHaveLength(2);
+    expect(requests[0].body.to).toEqual(["info@example.test"]);
+    expect(requests[1].body).toMatchObject({ to: ["visitor@example.test"], reply_to: "info@example.test", subject: "Thank you for contacting QGritAI" });
+    expect(requests[1].headers).toMatchObject({ "Idempotency-Key": "qgritai/confirmation-1" });
+  });
+  it("still sends confirmation if the internal notification fails", async () => {
+    const confirmation: Notification = { ...notification, id: "confirmation-1", audience: "client", template: "contact_received", recipient_email: "visitor@example.test" };
+    const { client, update } = mockClient();
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("Unavailable", { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "confirmation-provider-id" })));
+    expect(await deliverNotifications(client, env, [notification, confirmation])).toBe(1);
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ status: "failed" }));
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ status: "sent", provider_message_id: "confirmation-provider-id" }));
   });
   it("keeps a saved lead successful when configuration or claiming fails", async () => {
     const { select } = mockClient();

@@ -111,7 +111,7 @@ update public.profiles set platform_role = 'consultant' where id = 'aaaaaaaa-aaa
 set local role authenticated;
 set local "request.jwt.claim.sub" = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 select is((select count(*) from public.leads), 3::bigint, 'platform staff can read captured leads');
-select is((select count(*) from public.notification_outbox), 3::bigint, 'lead capture enqueues staff-visible notifications');
+select is((select count(*) from public.notification_outbox where template = 'lead_created'), 3::bigint, 'lead capture enqueues staff-visible internal notifications');
 select lives_ok(
   $$insert into public.discovery_notes (lead_id, body, created_by) select id, 'Discovery evidence recorded by platform staff.', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' from public.leads limit 1$$,
   'platform staff can create discovery notes'

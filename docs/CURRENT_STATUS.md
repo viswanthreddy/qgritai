@@ -1,5 +1,21 @@
 # Development status — 11 December 2026
 
+## Submitter confirmation — pending release
+
+Branch `codex/contact-confirmation` adds an immediate thank-you email to the saved contact address, with reply-to set to the monitored internal mailbox. It preserves the internal alert and gives each email an independent outbox row, provider idempotency key and retry state. A ten-minute per-recipient cooldown avoids repeated confirmation emails. Existing submissions and readiness forms are not backfilled or changed.
+
+Local 41 unit tests, lint, typecheck, production build and six desktop/mobile browser tests passed; full dependency audit found no known vulnerabilities. Application commit `82683baac5c6be12be2cf6989ed82ed44308d38d` passed [CI run 48719723260](https://github.com/viswanthreddy/qgritai/actions/runs/48719723260), including all 52 database assertions and database lint with no schema errors. Vercel preview deployment `Cpm6XBFQTswwpwcwmVoDhH9KyYJo` succeeded; browser inspection confirmed the contact page and booking link at https://qgritai-git-codex-contact-confirmation-qgrit-ai.vercel.app/contact. Draft [PR #12](https://github.com/viswanthreddy/qgritai/pull/12) is ready for release approval. A subsequent documentation-only commit records this evidence; check its latest CI status before merging. New database migration `20261211060000_contact_confirmation.sql` is prepared but has not been applied to production. Deploy the compatible application first, then apply the migration only after owner approval. Exact copy, release sequence and rollback constraints are in CONTACT_CONFIRMATIONS.md. No new live confirmation email has been sent.
+
+## Approved production release — completed
+
+Owner explicitly approved merging PR #11, including dependency fixes, and a controlled immediate-delivery test. PR head `10952287677aeb255fcb372f444f5a46a6235470` had all checks green and was merged with a matching-head guard. Merge commit: `778b4172df8312e844a1b272fac4627a98035ba0`.
+
+Vercel deployment `6BsVC5ndZnN9Srjpxdh75bS84xUd` is Ready, Production, Current, and assigned to qgritai.com at that merge commit. Immutable deployment: https://qgritai-4k08ksnhq-qgrit-ai.vercel.app/.
+
+One owner-authorized contact test (`QGritAI Immediate Release Test 778b417`) succeeded on qgritai.com. Its notification was created at 05:04:23.539615 UTC and marked sent at 05:04:24.340 UTC, an elapsed 0.800385 seconds, with one attempt. Hostinger independently confirmed exactly one matching message in info@qgritai.com INBOX at 10:34:24 IST, mailbox UID 144; no matching message in Junk. No cron was manually invoked for this test. Immediate internal delivery is verified in production; daily cron remains failure retry fallback.
+
+The sections below retain pre-release and incident history; their earlier approval gates are superseded by the explicit approval and release evidence above.
+
 ## Authoritative baseline
 
 - Repository: https://github.com/viswanthreddy/qgritai
