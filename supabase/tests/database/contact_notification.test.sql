@@ -11,21 +11,21 @@ select is(has_table_privilege('authenticated', 'public.notification_outbox', 'UP
 set local role service_role;
 with claimed as (
   update public.notification_outbox set status = 'processing', attempts = 1
-  where status = 'pending' and attempts = 0 and audience = 'internal' and template = 'lead_created'
+  where status = 'pending' and attempts = 0 and template in ('lead_created', 'contact_received')
     and payload @> '{"lead_id":"cccccccc-1111-4111-8111-cccccccccccc","source":"contact"}'::jsonb
   returning id
 )
-select is((select count(*) from claimed), 1::bigint, 'immediate worker claims exactly the new contact');
+select is((select count(*) from claimed), 2::bigint, 'immediate worker claims both notifications for exactly the new contact');
 
 with claimed as (
   update public.notification_outbox set status = 'processing', attempts = 1
-  where status = 'pending' and attempts = 0 and audience = 'internal' and template = 'lead_created'
+  where status = 'pending' and attempts = 0 and template in ('lead_created', 'contact_received')
     and payload @> '{"lead_id":"cccccccc-1111-4111-8111-cccccccccccc","source":"contact"}'::jsonb
   returning id
 )
 select is((select count(*) from claimed), 0::bigint, 'a repeated callback cannot reclaim the contact');
 
-select is((select count(*) from public.notification_outbox where status = 'pending' and payload->>'lead_id' = 'cccccccc-2222-4222-8222-cccccccccccc'), 1::bigint, 'unrelated contact remains pending');
+select is((select count(*) from public.notification_outbox where status = 'pending' and payload->>'lead_id' = 'cccccccc-2222-4222-8222-cccccccccccc'), 2::bigint, 'unrelated contact notifications remain pending');
 select is((select count(*) from public.claim_notifications(20) where payload->>'lead_id' = 'cccccccc-1111-4111-8111-cccccccccccc'), 0::bigint, 'cron skips the immediately claimed contact');
 
 reset role;

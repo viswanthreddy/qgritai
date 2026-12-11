@@ -19,7 +19,7 @@ export async function deliverNotifications(
           "Content-Type": "application/json",
           "Idempotency-Key": `qgritai/${notification.id}`,
         },
-        body: JSON.stringify({ from: env.EMAIL_FROM, to: [email.to], subject: email.subject, text: email.text }),
+        body: JSON.stringify({ from: env.EMAIL_FROM, to: [email.to], subject: email.subject, text: email.text, reply_to: "replyTo" in email ? email.replyTo : undefined }),
         signal: AbortSignal.timeout(10_000),
       });
       if (!response.ok) throw new Error(`Email provider returned ${response.status}.`);
@@ -52,7 +52,7 @@ export async function deliverContactNotification(leadId: string) {
     const { data, error } = await supabase.from("notification_outbox")
       .update({ status: "processing", attempts: 1 })
       .eq("status", "pending").eq("attempts", 0)
-      .eq("audience", "internal").eq("template", "lead_created")
+      .in("template", ["lead_created", "contact_received"])
       .contains("payload", { lead_id: leadId, source: "contact" })
       .select();
     if (error) throw new Error("Unable to claim contact notification.");
