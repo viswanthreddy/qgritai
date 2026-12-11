@@ -35,3 +35,7 @@
 - Internal opportunity pipeline, discovery notes, and proposal workflows.
 
 These capabilities remain in the repository but are not part of the public service proposition. Malware scanning and production Auth SMTP are required only before the corresponding private portal capabilities are enabled for real clients.
+
+## December 2026 handover priorities
+
+First stabilize the merged PR #10 through a new repair PR, verified preview and owner-approved release. Then prioritize website conversion and quality, validate retained auth/tenant foundations, and expand the client workspace only against confirmed requirements. AI assistance, tenant knowledge search and billing remain proposed future milestones requiring owner prioritization. See BACKLOG.md for acceptance criteria; historical checked boxes above are not fresh operational verification.

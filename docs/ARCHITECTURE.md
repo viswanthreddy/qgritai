@@ -53,3 +53,7 @@ Support requests are tenant-owned threads. Messages inherit the request organiza
 Value reporting separates metric definitions from dated measurements, preserving baselines and targets while supporting an evidence history. Adoption snapshots record eligible users, active users, and completed workflows at a point in time. Customer members may read reporting data; owner, admin, and consultant roles may record it. Composite foreign keys prevent cross-tenant engagement or metric associations.
 
 Important tenant mutations emit append-only audit events through database triggers. Events intentionally retain a constrained summary rather than full row contents, avoiding copies of support messages or other sensitive text. Only owner, admin, and consultant roles can read their organization audit stream; no application role receives insert, update, or delete privileges.
+
+## December 2026 release validation
+
+The release repair retains all application routes and database migrations. CI moves to Node 22, tests with patched Vitest 4, audits all dependencies and runs Playwright against a production build at desktop and mobile sizes. Browser tests isolate consent state per context and intercept analytics endpoints. They do not prove provider delivery, live authentication or database writes; those need isolated backend integration tests. See DECISIONS.md and CURRENT_STATUS.md for verified release evidence.

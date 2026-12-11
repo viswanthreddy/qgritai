@@ -23,14 +23,19 @@ jobs:
       - uses: pnpm/action-setup@v4.4.0
       - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm audit --prod --audit-level high
+        env:
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: G-CDCPTVT2ZG
+          NEXT_PUBLIC_BOOKING_URL: https://cal.com/viswanth-reddy-qjpzr1/30min
+      - run: pnpm audit --audit-level high
+      - run: pnpm --filter @qgritai/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
 
   database:
     runs-on: ubuntu-latest
@@ -42,7 +47,7 @@ jobs:
       - uses: pnpm/action-setup@v4.4.0
       - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:start

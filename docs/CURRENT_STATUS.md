@@ -1,0 +1,59 @@
+# Development status — 11 December 2026
+
+## Authoritative baseline
+
+- Repository: https://github.com/viswanthreddy/qgritai
+- PR #10 is merged, contrary to the handover's stale open status.
+- Main baseline: `194c797784f1786cc728b28e7d37530e34f4a436`.
+- Repair branch: `codex/pr10-release-repair`.
+- Original PR workflow `48614564088`: install, typecheck, lint, 27 unit tests, build and database job passed; production audit failed (3 critical, 6 high, 5 moderate).
+
+## Repair and validation
+
+- Compatible production upgrades: Next.js/eslint-config-next 15.5.29, Zod 4.6.7, sharp 0.35.6, nanoid 3.3.20, source-map-js 1.3.0.
+- Development audit remediation includes Vitest 4.1.12 and bounded transitive overrides.
+- Browser tests and Node 22 CI added. Final local frozen install, typecheck, lint, all 27 unit tests, production build and all 6 desktop/mobile browser tests passed. Full dependency audit at low threshold reports no known vulnerabilities. Repair commit `b6f9a5bc9f4478033f657be614c507e96e3c6959` passed GitHub workflow [48624601947](https://github.com/viswanthreddy/qgritai/actions/runs/48624601947): validate and database both succeeded. All six browser tests passed in CI.
+- Vercel qgrit-ai/qgritai: `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-CDCPTVT2ZG` and `NEXT_PUBLIC_BOOKING_URL=https://cal.com/viswanth-reddy-qjpzr1/30min` saved in both Production and Preview. Vercel confirmed success. No production deployment triggered.
+- Docker is installed but its daemon is unavailable locally. Repair CI supplied fresh verification: disposable Supabase start/reset, all 39 pgTAP assertions, and database lint passed (no schema errors).
+- Other Vercel variables preserved. Preview has public Supabase keys scoped to all environments; notification and careers secrets are Production-only. Do not claim complete preview backend functionality or submit live test data.
+
+## Release gate
+
+No production release authorized. Draft [PR #11](https://github.com/viswanthreddy/qgritai/pull/11) contains the repair. Vercel reported success for deployment `eRMcmGpz2bBX1T17BweS9XvfhYX8` at repair commit `b6f9a5b`.
+
+Preview: https://qgritai-git-codex-pr10-release-repair-qgrit-ai.vercel.app/
+
+Immutable deployment: https://qgritai-a8kr5pezb-qgrit-ai.vercel.app/
+
+Authenticated live-browser review confirmed the exact booking target, both sprint prices, fresh consent banner, rejection persistence on reload, no analytics script before consent or after rejection, and the correct Google tag script after acceptance. Mobile navigation was reviewed at 390 × 844. Network-request consent assertions passed against the production build locally and in CI; direct automated deployed-preview testing is blocked by Vercel SSO protection, which remains enabled. Backend writes, live authentication, careers delivery and email delivery were not exercised.
+
+This evidence identifies the tested application commit. A subsequent documentation-only commit records these results; inspect the latest PR checks before approval. The original local checkout and its unrelated untracked directories were preserved by using a separate worktree.
+
+## Production email incident — 11 December 2026
+
+Owner reported no email after submitting the production contact form. Read-only investigation found:
+
+- Vercel request logs show POST /contact on qgritai.com at 00:15:19 IST, with an outbound POST to nistuhubboaugymersty.supabase.co/rest/v1/rpc/submit_lead. A 303 response alone does not distinguish the form success and error redirects.
+- The matching Supabase dashboard project is explicitly paused. Its public endpoint did not resolve during an independent credential-free check. Submission persistence cannot be confirmed while the database is unavailable.
+- No New QgritAI lead notification was found in info@qgritai.com inbox or junk since 9 December.
+- Contact submissions enqueue internal lead notifications only; no visitor acknowledgement is implemented. Delivery is scheduled daily at 02:00 UTC (07:30 IST), rather than immediately.
+- Production /api/health reports ok because it validates configuration syntax only; it does not prove backend connectivity or email delivery.
+
+Recovery verified on 11 December 2026:
+
+- With owner authorization, resumed Supabase and submitted one clearly labelled production contact test. The form showed Request received and persisted the test notification.
+- The first authorized dispatch failed before claiming any rows. Vercel returned 500; matching Supabase API Gateway logs returned 401 with `UNAUTHORIZED_INVALID_API_KEY` / `bad_checksum`. The database function existed and service_role had execution permission.
+- Owner corrected `SUPABASE_SERVICE_ROLE_KEY` and reported redeploying the existing production code. No repair-branch merge was performed.
+- Retried the production notification cron through Vercel. All 14 queued rows reached sent status with one attempt and no last_error; no pending, processing or failed rows remained.
+- Independently verified 14 matching messages in info@qgritai.com INBOX, none in Junk, received 09:30:29–09:30:37 IST. The controlled test subject was `New QgritAI lead: QGritAI Email Recovery Test 20261211`, received at 09:30:34 IST (mailbox UID 137).
+- Production contact persistence and internal email delivery are recovered. The original failed submission during the pause was not individually identified. Delivery remains scheduled daily at 07:30 IST, with no visitor acknowledgement. This recovery does not constitute approval to merge or release PR #11.
+
+## Immediate contact notification change — pending release
+
+Owner requested immediate internal delivery after each contact submission. The repair branch now schedules the saved lead's notification with Next.js `after()` before redirecting to the existing success page. The targeted conditional claim excludes unrelated leads and already-claimed rows. Shared provider delivery preserves stable idempotency keys, caps provider requests at 10 seconds, and records retryable failure without changing the successful lead submission. Daily cron remains the fallback. No schema migration or new environment variables are required.
+
+Application commit `401394aff7853c5664086ea6ea60c6c1acccd789` passed local typecheck, lint, 37 unit tests, production build and all six desktop/mobile browser tests; full dependency audit found no known vulnerabilities. Initial marketing browser tests used a build without the required public GA/booking configuration; the correctly configured rebuild passed. GitHub [run 48712643895](https://github.com/viswanthreddy/qgritai/actions/runs/48712643895) passed both validate and database jobs, including the six new pgTAP assertions for worker permissions, scoped claims and cron exclusion (45 total database assertions). Local Docker remains unavailable.
+
+Vercel preview deployment `8N77MGfteFVMDJeDZaBbVSsHY5wV` succeeded. Authenticated browser review confirmed the contact form and configured booking link at the branch preview. Preview notification secrets remain Production-only, so no live email was sent from preview; mocked provider tests and isolated database tests supply pre-release delivery coverage. Production immediate-delivery behavior is not yet deployed or verified. Release of PR #11 includes the prior dependency/security remediation as well as immediate email delivery; explicit owner approval is required. After release, verify one controlled production contact submission reaches info@qgritai.com without manually running cron.
+
+Known operational limitation retained from the existing queue: a hard worker termination after claiming can leave a processing row requiring operator recovery. Provider acceptance followed by a status-write failure is retried with the same idempotency key; provider deduplication has a finite retention window, so delivery is not an exactly-once guarantee.

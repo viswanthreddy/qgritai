@@ -59,3 +59,20 @@ The service-role key is used only by protected background workers. It must remai
 ## Rollback
 
 Promote the last known-good Vercel deployment for application rollback. Database migrations must be forward-fixed with a new reviewed migration; do not rewrite or delete an applied production migration.
+
+## December 2026 preview release gate
+
+Project: `qgritai`, team: `qgrit-ai`, production: `https://qgritai.com`. PR #10 was already merged; repairs use a new feature branch and draft PR. Do not follow historical setup/deployment steps above against production without explicit owner approval.
+
+The authorized public values are now saved for both Preview and Production:
+
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-CDCPTVT2ZG`
+- `NEXT_PUBLIC_BOOKING_URL=https://cal.com/viswanth-reddy-qjpzr1/30min`
+
+These are build-time values. Build the repair branch preview after saving them; never use the dashboard's production redeploy action without approval. Other variables are out of scope. Verify the exact deployed commit and all GitHub checks.
+
+For local browser acceptance, build with those two public variables, run `pnpm --filter @qgritai/web exec playwright install chromium`, then `pnpm test:e2e`. To test an accessible preview, set `E2E_BASE_URL` to its HTTPS URL. Tests check booking, pricing, mobile overflow/navigation and fresh/rejected/accepted consent including reload; analytics requests are intercepted. Protected previews require an authenticated browser review or explicitly approved test access, not disabling protection.
+
+Preview public Supabase variables currently apply to all environments. Do not run synthetic backend writes against this preview until a separate test project is confirmed. Careers and notification secrets are Production-only, so a complete live careers/email test is not part of preview acceptance. Document this limitation.
+
+After preview acceptance, present the repair PR, commit, tests, URL and limitations and wait for production release approval. No merge or production deployment is implicit in this runbook.

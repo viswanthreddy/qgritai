@@ -1,7 +1,8 @@
 # QGRITAI Technology Stack and Delivery Operations
 
-**Document status:** Current production implementation
-**Last reviewed:** 1 August 2026
+**Document status:** Historical implementation inventory; see CURRENT_STATUS.md for current release evidence
+**Inventory date:** 1 August 2026
+**Release addendum:** 11 December 2026 — repair CI uses Node 22, Vitest 4.1.12, full dependency auditing and desktop/mobile Playwright tests. Production rollout remains subject to owner approval.
 **Production site:** [https://qgritai.com](https://qgritai.com)
 
 ## 1. Purpose
