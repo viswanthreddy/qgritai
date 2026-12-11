@@ -18,4 +18,4 @@
 
 - OPS-001 (P0, recovered 11 December 2026): Resumed Supabase with owner authorization; diagnosed invalid worker API key; owner corrected key and redeployed. Authorized retry sent all 14 queued notifications and all 14 reached the internal inbox, including the controlled test. Original failed submission during the pause was not individually identified; see CURRENT_STATUS.md.
 - OPS-002 (P1): Replace configuration-only health confidence with a safe backend reachability/readiness signal; clarify delivery timing and decide whether visitor acknowledgements are desired.
-- OPS-003 (P0): Immediate internal contact notifications implemented on the repair branch. Validate application/database checks and preview before production approval. Retain daily retry fallback; live delivery verification required after release.
+- OPS-003 (P0, ready for approval): Immediate internal contact notifications implemented; 37 unit tests, 45 database assertions, six browser tests, lint, typecheck, build, audit and Vercel preview passed at 401394a. Retain daily retry fallback; live delivery verification required after approved release of PR #11.
