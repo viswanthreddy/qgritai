@@ -1,10 +1,19 @@
 # Development status — 11 December 2026
 
-## Submitter confirmation — pending release
+## Submitter confirmation — released and verified
 
-Branch `codex/contact-confirmation` adds an immediate thank-you email to the saved contact address, with reply-to set to the monitored internal mailbox. It preserves the internal alert and gives each email an independent outbox row, provider idempotency key and retry state. A ten-minute per-recipient cooldown avoids repeated confirmation emails. Existing submissions and readiness forms are not backfilled or changed.
+Owner explicitly approved PR #12 at `0b30850842ee5ddefd935a5e2913bbf61130754e`, production deployment, migration and one controlled test. Matching-head merge produced `9c89c5bcbabc441a2154ead2a8f29d45271d13cf`. All PR checks passed; post-merge [CI run 48723429855](https://github.com/viswanthreddy/qgritai/actions/runs/48723429855) also passed. Validation includes 41 unit tests, 52 database assertions, six desktop/mobile browser tests, lint, typecheck, build and a full dependency audit with no known vulnerabilities.
 
-Local 41 unit tests, lint, typecheck, production build and six desktop/mobile browser tests passed; full dependency audit found no known vulnerabilities. Application commit `82683baac5c6be12be2cf6989ed82ed44308d38d` passed [CI run 48719723260](https://github.com/viswanthreddy/qgritai/actions/runs/48719723260), including all 52 database assertions and database lint with no schema errors. Vercel preview deployment `Cpm6XBFQTswwpwcwmVoDhH9KyYJo` succeeded; browser inspection confirmed the contact page and booking link at https://qgritai-git-codex-contact-confirmation-qgrit-ai.vercel.app/contact. Draft [PR #12](https://github.com/viswanthreddy/qgritai/pull/12) is ready for release approval. A subsequent documentation-only commit records this evidence; check its latest CI status before merging. New database migration `20261211060000_contact_confirmation.sql` is prepared but has not been applied to production. Deploy the compatible application first, then apply the migration only after owner approval. Exact copy, release sequence and rollback constraints are in CONTACT_CONFIRMATIONS.md. No new live confirmation email has been sent.
+Vercel production deployment `2ZNXB5Ynz9J7RJjRdG2PcbrZiXhP` is Ready at that merge commit and assigned to qgritai.com. Immutable deployment: https://qgritai-cyt4ke8hw-qgrit-ai.vercel.app/. After production became Ready and the outbox had zero unfinished notifications, the reviewed `20261211060000_contact_confirmation.sql` was applied through the authenticated Supabase SQL Editor in a transaction with its migration-history entry. Verified version/name and confirmation-aware trigger afterward. No historical records were backfilled. A subsequent verification attempt accidentally retained the editor's prior SQL and was rejected at the existing index; that transaction did not commit. The editor was cleared and the read-only migration check succeeded.
+
+Controlled production submission `QGritAI Confirmation Test 9c89c5b` used the owner's info@qgritai.com mailbox as submitter. The form showed Request received. Both outbox rows were created at 05:50:04.770561 UTC on 11 December 2026 and sent on their first attempt without invoking cron:
+
+| Notification | Sent UTC | Elapsed seconds | Outbox ID | Provider ID |
+| --- | --- | --- | --- | --- |
+| Internal lead alert | 05:50:05.962 | 1.191439 | 7adce615-1ab3-4fe6-bfa7-9f74e418c68f | 01a263a6-ce68-7e93-ac3c-902a02bde57d |
+| Submitter confirmation | 05:50:06.675 | 1.904439 | 5353a42f-f342-48cd-96a2-8907901c3dff | 01a263a6-d137-7093-b465-78b29af428b3 |
+
+Hostinger independently confirmed exactly one of each message in INBOX, UIDs 146 and 147, both dated 11:20:06 IST; no matching messages in Junk. Confirmation body matches the approved thank-you copy and Reply-To is info@qgritai.com. The test verifies both notification paths using one owner-controlled mailbox; it does not measure delivery to other mailbox providers. Ten-minute per-address confirmation cooldown and daily retry fallback remain enabled. See CONTACT_CONFIRMATIONS.md for architecture and rollback constraints.
 
 ## Approved production release — completed
 
