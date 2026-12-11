@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { getNotificationEnv, getSupabaseEnv } from "@/lib/env";
+import { getNotificationEnv, getSupabaseEnv } from "../env";
 
 export function createAdminClient(serviceRoleKey?: string) {
   const publicEnv = getSupabaseEnv();

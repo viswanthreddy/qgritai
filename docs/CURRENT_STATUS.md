@@ -28,3 +28,30 @@ Immutable deployment: https://qgritai-a8kr5pezb-qgrit-ai.vercel.app/
 Authenticated live-browser review confirmed the exact booking target, both sprint prices, fresh consent banner, rejection persistence on reload, no analytics script before consent or after rejection, and the correct Google tag script after acceptance. Mobile navigation was reviewed at 390 × 844. Network-request consent assertions passed against the production build locally and in CI; direct automated deployed-preview testing is blocked by Vercel SSO protection, which remains enabled. Backend writes, live authentication, careers delivery and email delivery were not exercised.
 
 This evidence identifies the tested application commit. A subsequent documentation-only commit records these results; inspect the latest PR checks before approval. The original local checkout and its unrelated untracked directories were preserved by using a separate worktree.
+
+## Production email incident — 11 December 2026
+
+Owner reported no email after submitting the production contact form. Read-only investigation found:
+
+- Vercel request logs show POST /contact on qgritai.com at 00:15:19 IST, with an outbound POST to nistuhubboaugymersty.supabase.co/rest/v1/rpc/submit_lead. A 303 response alone does not distinguish the form success and error redirects.
+- The matching Supabase dashboard project is explicitly paused. Its public endpoint did not resolve during an independent credential-free check. Submission persistence cannot be confirmed while the database is unavailable.
+- No New QgritAI lead notification was found in info@qgritai.com inbox or junk since 9 December.
+- Contact submissions enqueue internal lead notifications only; no visitor acknowledgement is implemented. Delivery is scheduled daily at 02:00 UTC (07:30 IST), rather than immediately.
+- Production /api/health reports ok because it validates configuration syntax only; it does not prove backend connectivity or email delivery.
+
+Recovery verified on 11 December 2026:
+
+- With owner authorization, resumed Supabase and submitted one clearly labelled production contact test. The form showed Request received and persisted the test notification.
+- The first authorized dispatch failed before claiming any rows. Vercel returned 500; matching Supabase API Gateway logs returned 401 with `UNAUTHORIZED_INVALID_API_KEY` / `bad_checksum`. The database function existed and service_role had execution permission.
+- Owner corrected `SUPABASE_SERVICE_ROLE_KEY` and reported redeploying the existing production code. No repair-branch merge was performed.
+- Retried the production notification cron through Vercel. All 14 queued rows reached sent status with one attempt and no last_error; no pending, processing or failed rows remained.
+- Independently verified 14 matching messages in info@qgritai.com INBOX, none in Junk, received 09:30:29–09:30:37 IST. The controlled test subject was `New QgritAI lead: QGritAI Email Recovery Test 20261211`, received at 09:30:34 IST (mailbox UID 137).
+- Production contact persistence and internal email delivery are recovered. The original failed submission during the pause was not individually identified. Delivery remains scheduled daily at 07:30 IST, with no visitor acknowledgement. This recovery does not constitute approval to merge or release PR #11.
+
+## Immediate contact notification change — pending release
+
+Owner requested immediate internal delivery after each contact submission. The repair branch now schedules the saved lead's notification with Next.js `after()` before redirecting to the existing success page. The targeted conditional claim excludes unrelated leads and already-claimed rows. Shared provider delivery preserves stable idempotency keys, caps provider requests at 10 seconds, and records retryable failure without changing the successful lead submission. Daily cron remains the fallback. No schema migration or new environment variables are required.
+
+Local typecheck, lint, 37 unit tests and production build passed; full dependency audit found no known vulnerabilities. Initial marketing browser tests used a build without the required public GA/booking configuration and failed their configuration assertions; a correctly configured rebuild and rerun is in progress. Six new pgTAP assertions cover worker permissions, scoped claims and cron exclusion; local Docker is unavailable, so fresh database validation is delegated to the existing GitHub CI job. Preview and final CI evidence remain pending. Production immediate-delivery behavior is not yet deployed or verified.
+
+Known operational limitation retained from the existing queue: a hard worker termination after claiming can leave a processing row requiring operator recovery. Provider acceptance followed by a status-write failure is retried with the same idempotency key; provider deduplication has a finite retention window, so delivery is not an exactly-once guarantee.

@@ -13,3 +13,9 @@
 | AI-001 | P2 | Readiness assistance | Privacy, evaluation, human review and cost controls; owner prioritization required. |
 | AI-002 | P3 | Tenant knowledge search | Scoped retrieval, citations and injection defenses; owner prioritization required. |
 | SAAS-001 | P3 | Billing and entitlements | Validate demand and approve provider before implementation. |
+
+## Production incident priority
+
+- OPS-001 (P0, recovered 11 December 2026): Resumed Supabase with owner authorization; diagnosed invalid worker API key; owner corrected key and redeployed. Authorized retry sent all 14 queued notifications and all 14 reached the internal inbox, including the controlled test. Original failed submission during the pause was not individually identified; see CURRENT_STATUS.md.
+- OPS-002 (P1): Replace configuration-only health confidence with a safe backend reachability/readiness signal; clarify delivery timing and decide whether visitor acknowledgements are desired.
+- OPS-003 (P0): Immediate internal contact notifications implemented on the repair branch. Validate application/database checks and preview before production approval. Retain daily retry fallback; live delivery verification required after release.

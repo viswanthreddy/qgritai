@@ -12,5 +12,6 @@
 | D08 | Add browser regression tests for consent, booking, pricing and mobile navigation. | Preserve PR #10 behavior through security upgrades; intercept test analytics to avoid recording synthetic events. |
 | D09 | Configure only GA and booking public variables in Preview and Production. | Authorized values in handover; no production redeploy. |
 | D10 | No merge, production release, production migration or destructive action without explicit approval. | Owner requirement. |
+| D11 | Dispatch new contact notifications in Next.js `after()` after successful persistence, using the existing outbox and a conditional pending-to-processing update scoped to the returned lead ID. | Immediate provider submission without delaying the visitor redirect; cron retains daily retry responsibility. No schema change. Shared delivery uses a bounded provider timeout and stable idempotency key. Recipient remains internal; no visitor acknowledgement added. |
 
 Bounded overrides preserve the relevant package major and apply only below the patched range. Root package.json and workspace configuration remain aligned. Revisit overrides when upstream parents consistently resolve patched versions.
