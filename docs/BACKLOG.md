@@ -16,7 +16,7 @@
 
 ## Production incident priority
 
-- OPS-004 (P1, in validation): Immediate submitter confirmation alongside the internal contact alert. New template and migration prepared; 41 unit tests, six browser tests, build, lint, typecheck and full audit pass locally. Database CI and preview acceptance pending. Production merge, deploy and migration await explicit approval; see CONTACT_CONFIRMATIONS.md.
+- OPS-004 (P1, ready for release approval): Immediate submitter confirmation alongside the internal contact alert. New template and migration prepared; 41 unit tests, six browser tests, build, lint, typecheck and full audit pass locally. CI run 48719723260 passed all 52 database assertions and schema lint; Vercel preview and contact-page inspection passed. Draft PR #12 contains the change. Production merge, deploy and migration await explicit approval; see CONTACT_CONFIRMATIONS.md.
 
 - OPS-001 (P0, recovered 11 December 2026): Resumed Supabase with owner authorization; diagnosed invalid worker API key; owner corrected key and redeployed. Authorized retry sent all 14 queued notifications and all 14 reached the internal inbox, including the controlled test. Original failed submission during the pause was not individually identified; see CURRENT_STATUS.md.
 - OPS-002 (P1): Replace configuration-only health confidence with a safe backend reachability/readiness signal; clarify delivery timing and decide whether visitor acknowledgements are desired.
