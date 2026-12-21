@@ -1,8 +1,8 @@
 # Development status — 21 December 2026
 
-## Website appearance — preview
+## Website appearance — released
 
-Branch `codex/themes-and-wordmark` adds persistent light and dark themes and a shared single-Q wordmark. Production remains on the previous release pending approval.
+Branch `codex/themes-and-wordmark` adds persistent light and dark themes and a shared single-Q wordmark. Owner approved the preview. PR #13 passed application, database and Vercel checks. Approved head `b247ba57947d5f326aa6d0276b42cb5c8793aaa8` merged as `be63825680e57d16edd02d5c12b53f9eaaea3336`. Vercel production deployment `tHANQCudxnayHsX8QVLRegUPAPd3` succeeded. Desktop and mobile Playwright checks on qgritai.com verified the shared logo, system preference, theme switching and retention across navigation and reload. Local lint, typecheck, build, full audit, 41 unit tests and eight browser tests passed.
 
 ## Submitter confirmation — released and verified
 
