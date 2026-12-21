@@ -1,4 +1,8 @@
-# Development status — 11 December 2026
+# Development status — 21 December 2026
+
+## Website appearance — preview
+
+Branch `codex/themes-and-wordmark` adds persistent light and dark themes and a shared single-Q wordmark. Production remains on the previous release pending approval.
 
 ## Submitter confirmation — released and verified
 

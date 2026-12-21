@@ -16,3 +16,7 @@
 | D12 | Add a separate contact acknowledgement outbox record, with static thank-you copy and monitored reply-to. | Owner request after PR #11 release. Atomic enqueue preserves both delivery paths; independent notification IDs isolate retries. Ten-minute per-address cooldown bounds duplicate confirmations; existing leads/readiness remain unchanged. Deploy compatible application before applying the additive-template migration; see CONTACT_CONFIRMATIONS.md. |
 
 Bounded overrides preserve the relevant package major and apply only below the patched range. Root package.json and workspace configuration remain aligned. Revisit overrides when upstream parents consistently resolve patched versions.
+
+## Website appearance · 21 December 2026
+
+Follow the device color scheme until a visitor chooses a theme. Restore only valid light or dark choices from local storage before first paint. Keep the switch outside the collapsible menu. The header and footer share one accessible vector wordmark based on the supplied Q symbol and GRITAI lettering.

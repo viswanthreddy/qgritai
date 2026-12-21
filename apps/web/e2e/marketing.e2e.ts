@@ -46,3 +46,19 @@ test("acceptance loads the configured Google tag and persists", async ({ page })
   await expect.poll(() => requests.some(url => url.includes("G-CDCPTVT2ZG"))).toBe(true);
   await expect(page.getByRole("region", { name: "Cookie choices" })).toHaveCount(0);
 });
+
+test("theme follows the device until selected and persists across pages", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await expect(page.getByRole("img", { name: "QGritAI" })).toHaveCount(2);
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(248, 251, 249)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(7, 16, 13)");
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await page.goto("/contact");
+  await expect(page.getByLabel("Work email")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.getByRole("button", { name: "Switch to dark mode" }).press("Enter");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.reload();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(7, 16, 13)");
+});
