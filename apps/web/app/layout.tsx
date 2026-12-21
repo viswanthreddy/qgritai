@@ -4,6 +4,13 @@ import { analyticsIds } from "@/lib/marketing-links";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 import "./backend.css";
+import "./theme.css";
+
+// Apply an explicit choice before first paint. CSS follows the device otherwise.
+const restoreTheme = `try {
+  const theme = localStorage.getItem("qgritai-theme");
+  if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+} catch {}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -28,5 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const ids = analyticsIds({ ga: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID, linkedin: process.env.NEXT_PUBLIC_LINKEDIN_PARTNER_ID });
-  return <html lang="en" data-scroll-behavior="smooth"><body>{children}<AnalyticsConsent gaId={ids.ga} linkedinPartnerId={ids.linkedin}/></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <head><script dangerouslySetInnerHTML={{ __html: restoreTheme }} /></head>
+    <body>{children}<AnalyticsConsent gaId={ids.ga} linkedinPartnerId={ids.linkedin}/></body></html>;
 }
